@@ -167,19 +167,10 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
 .chip b::before{content:"";position:absolute;left:7px;top:calc(50% - 5px);width:5px;height:10px;border:1px solid var(--dim);border-left:0;border-radius:0 6px 6px 0}
 
 /* chess: a famous game replaying itself */
-.chess{position:relative;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);aspect-ratio:1;max-width:400px;margin:0 auto;border:1px solid var(--cu);box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--dim)}
-.chess i{position:relative;display:grid;place-items:center;font:clamp(26px,3.4vw,40px)/1 var(--vt);font-style:normal}
-.chess i.d{background:radial-gradient(rgba(143,224,155,.32) 1px,transparent 1.3px) 0 0/5px 5px}
-.chess i.w{color:var(--hi)}
-.chess i.b{color:var(--cu);opacity:.75}
-.chess i.from{box-shadow:inset 0 0 0 1px var(--cu)}
-.chess i.to{background:var(--cu);color:var(--bg);text-shadow:none;opacity:1}
-.chess i[data-r]::before,.chess i[data-f]::after{position:absolute;font:11px/1 var(--mono);color:var(--dim);text-shadow:none}
-.chess i[data-r]::before{content:attr(data-r);left:3px;top:3px}
-.chess i[data-f]::after{content:attr(data-f);right:3px;bottom:2px}
-.chess .arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.chess .arrow line{stroke:var(--ok);stroke-width:.12;stroke-linecap:round;opacity:0;transition:opacity .2s;filter:drop-shadow(0 0 .08px var(--ok))}
-.chess .arrow path{fill:var(--ok)}
+.chess{margin:0 auto;width:max-content;max-width:100%;overflow-x:auto;font:clamp(14px,1.45vw,19px)/1.75 var(--mono);white-space:pre;color:var(--dim)}
+.chess em{font-style:normal;color:var(--hi)}
+.chess u{text-decoration:none;color:var(--cu);opacity:.6}
+.chess b{font-weight:400;background:var(--cu);color:var(--bg);text-shadow:none}
 .pgn{margin-top:16px;font:15px/1.7 var(--mono);min-height:5.2em}
 .pgn b{background:var(--cu);color:var(--bg);text-shadow:none;font-weight:400;padding:0 3px}
 .chesscap{margin-top:8px;font-size:13px}
