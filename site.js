@@ -175,33 +175,6 @@
     pins.innerHTML = html;
   }
 
-  // rubik's cube: drag to turn, scramble shuffles the stickers, solve puts them back
-  const COLORS = ['#e8e4d8', '#c4584a', '#d4b65a', '#c98a4a', '#4f7396', '#5e8a5f'];
-  const cube = document.getElementById('cube'), stage = document.getElementById('stage'), msg = document.getElementById('cubeMsg');
-  for (let f = 0; f < 6; f++) cube.insertAdjacentHTML('beforeend', `<div class="face f${f}">${'<i></i>'.repeat(9)}</div>`);
-  const stickers = $$('.face i', cube);
-  const solved = () => stickers.map((_, i) => COLORS[(i / 9) | 0]);
-  let state = solved(), timers = [];
-  const paint = (stagger) => { timers.forEach(clearTimeout); timers = stickers.map((st, i) => setTimeout(() => { st.style.background = state[i]; if (stagger && i % 6 === 0) snd('type'); }, stagger ? i * stagger : 0)); };
-  paint(0);
-  let rx = -28, ry = 38, spin = !reduce, drag = null, t0 = 0;
-  const pose = () => (cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`);
-  pose();
-  stage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; spin = false; stage.setPointerCapture(e.pointerId); });
-  stage.addEventListener('pointermove', (e) => { if (!drag) return; ry += (e.clientX - drag.x) * 0.5; rx -= (e.clientY - drag.y) * 0.5; drag = { x: e.clientX, y: e.clientY }; pose(); snd('type'); });
-  stage.addEventListener('pointerup', () => { drag = null; spin = !reduce; });
-  const turn = () => { if (spin) { ry += 0.25; pose(); } requestAnimationFrame(turn); };
-  requestAnimationFrame(turn);
-  document.getElementById('scramble').addEventListener('click', () => {
-    for (let i = state.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [state[i], state[j]] = [state[j], state[i]]; }
-    paint(8); t0 = performance.now(); msg.textContent = 'scrambled · your turn';
-  });
-  document.getElementById('solve').addEventListener('click', () => {
-    state = solved(); paint(14);
-    msg.textContent = t0 ? `solved in ${((performance.now() - t0) / 1000).toFixed(2)}s` : 'already solved';
-    t0 = 0;
-  });
-
   // contact form -> email via formsubmit.co; the board's TX LED blinks while sending
   const form = document.getElementById('form'), status = document.getElementById('status'), duino = document.querySelector('.duino');
   form.addEventListener('submit', async (e) => {
