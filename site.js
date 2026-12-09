@@ -2,7 +2,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const snd = (k) => window.oaSound?.[k]?.();
-  const BOOK = 'https://zoistek.com/booking.html';
+  const FORM_TO = ''; // email that receives the contact form (via formsubmit.co)
   document.getElementById('year').textContent = new Date().getFullYear();
   const clock = document.getElementById('clock');
   const tickClock = () => (clock.textContent = new Date().toTimeString().slice(0, 8));
@@ -110,13 +110,14 @@
   const go = (id) => setTimeout(() => document.getElementById(id).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }), 400);
   const files = { 'readme.txt': 'about', 'services/': 'services', 'ventures.db': 'work', 'method.bat': 'method', 'contact.sh': 'contact' };
   const C = {
-    help: () => print('commands:\n  whoami      who runs this machine\n  about       the short version\n  services    what I build\n  ventures    things I started\n  method      how a project runs\n  contact     start a project\n  ls / cat    look around\n  date        system time\n  clear       clean the screen\n  sudo hire omi'),
+    help: () => print('commands:\n  chess       a mate-in-one puzzle\n  whoami      who runs this machine\n  about       the short version\n  services    what I build\n  ventures    things I started\n  method      how a project runs\n  contact     start a project\n  ls / cat    look around\n  date        system time\n  clear       clean the screen\n  sudo hire omi'),
     whoami: () => print('Omi Adip — government-registered developer.\nCrafting the web, creating your vision.', 'c'),
     about: () => print('One developer, five disciplines, zero templates.\nCode, design, ads, automation and content, all wired to one goal: more customers for you.'),
     services: () => { print('websites/  apps/  ads/  funnels/  content/', 'c'); print('→ scrolling to SERVICES/'); go('services'); },
     ventures: () => { print('001 Digital Conquering   002 Formula-Ads   003 OkayPlay\n004 Nature Road Shop     005 Skill Crafters', 'c'); go('work'); },
     method: () => { print('discover → build → launch → grow'); go('method'); },
-    contact: () => print(`Book a call: <a href="${BOOK}" target="_blank" rel="noopener">${BOOK.replace('https://', '')}</a>`),
+    contact: () => { print('→ opening CONTACT.SH'); go('contact'); setTimeout(() => document.querySelector('#form input').focus({ preventScroll: true }), 900); },
+    chess: () => { puzzle = true; print(BOARD, 'c'); print('White to move. Mate in 1. Type your move (e.g. Qd1) or "resign".'); },
     ls: () => print(Object.keys(files).join('   '), 'c'),
     cat: (a) => { const f = files[a?.toLowerCase()]; if (!f) return print(`cat: ${esc(a || '')}: No such file`, 'e'); print('→ opening ' + esc(a)); go(f); },
     date: () => print(new Date().toString()),
@@ -124,11 +125,24 @@
     sudo: (a, all) => {
       if (all.join(' ') !== 'hire omi') return print('guest is not in the sudoers file. This incident will be reported.', 'e');
       print('[sudo] password for guest: ********');
-      setTimeout(() => print(`ACCESS GRANTED. <a href="${BOOK}" target="_blank" rel="noopener">→ book your call here</a>`, 'c'), 600);
+      setTimeout(() => { print('ACCESS GRANTED. Opening the contact form...', 'c'); C.contact(); }, 600);
     },
     exit: () => print('There is no escape. Try <b>contact</b> instead.'),
   };
   C.work = C.ventures; C.hire = C.contact; C.cls = C.clear;
+  let puzzle = false;
+  const BOARD = `    a b c d e f g h
+  +-----------------+
+8 | . . . . . . k . | 8
+7 | . . . . . p p p | 7
+6 | . . . . . . . . | 6
+5 | . . . . . . . . | 5
+4 | . . . . . . . . | 4
+3 | . . . . . . . . | 3
+2 | . . . . . P P P | 2
+1 | R . . . . . K . | 1
+  +-----------------+
+    a b c d e f g h`;
   const hist = []; let h = 0;
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowUp' && hist.length) { h = Math.max(0, h - 1); input.value = hist[h]; e.preventDefault(); return; }
@@ -138,9 +152,75 @@
     print(`<span class="prompt"><b>guest@omiadip</b>:~$</span> ${esc(raw)}`);
     if (!raw) return;
     hist.push(raw); h = hist.length;
+    if (puzzle && !C[raw.split(/\s+/)[0].toLowerCase()]) {
+      const m = raw.replace(/[+#!?]/g, '').toLowerCase();
+      if (m === 'resign') { puzzle = false; print('Answer: Ra8# — the back rank is sealed by its own pawns.'); }
+      else if (m === 'ra8' || m === 'a1a8' || m === 'r1a8') { puzzle = false; print('Ra8# — CHECKMATE. Nice. You think like an engineer.', 'c'); }
+      else print(`${esc(raw)}? Not mate. Try again, or type "resign".`, 'e');
+      snd('key'); return;
+    }
     const [cmd, ...args] = raw.split(/\s+/), fn = C[cmd.toLowerCase()];
     fn ? fn(args[0], args) : print(`command not found: ${esc(cmd)}. Type <b>help</b>.`, 'e');
     snd('key');
   });
   term.addEventListener('click', (e) => { if (!e.target.closest('a')) input.focus({ preventScroll: true }); });
+
+  // board pins on the drawn microcontroller
+  const pins = document.getElementById('pins');
+  if (pins) {
+    let html = '';
+    for (let i = 0; i < 18; i++) html += `<rect x="${108 + i * 10.3}" y="33" width="5" height="5"/>`;
+    for (let i = 0; i < 7; i++) html += `<rect x="${132 + i * 10.3}" y="211" width="5" height="5"/><rect x="${218 + i * 10.6}" y="211" width="5" height="5"/>`;
+    for (let i = 0; i < 12; i++) html += `<rect x="${156 + i * 10.3}" y="122" width="4" height="6"/><rect x="${156 + i * 10.3}" y="162" width="4" height="6"/>`;
+    pins.innerHTML = html;
+  }
+
+  // rubik's cube: drag to turn, scramble shuffles the stickers, solve puts them back
+  const COLORS = ['#e8e4d8', '#c4584a', '#d4b65a', '#c98a4a', '#4f7396', '#5e8a5f'];
+  const cube = document.getElementById('cube'), stage = document.getElementById('stage'), msg = document.getElementById('cubeMsg');
+  for (let f = 0; f < 6; f++) cube.insertAdjacentHTML('beforeend', `<div class="face f${f}">${'<i></i>'.repeat(9)}</div>`);
+  const stickers = $$('.face i', cube);
+  const solved = () => stickers.map((_, i) => COLORS[(i / 9) | 0]);
+  let state = solved(), timers = [];
+  const paint = (stagger) => { timers.forEach(clearTimeout); timers = stickers.map((st, i) => setTimeout(() => { st.style.background = state[i]; if (stagger && i % 6 === 0) snd('type'); }, stagger ? i * stagger : 0)); };
+  paint(0);
+  let rx = -28, ry = 38, spin = !reduce, drag = null, t0 = 0;
+  const pose = () => (cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`);
+  pose();
+  stage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; spin = false; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', (e) => { if (!drag) return; ry += (e.clientX - drag.x) * 0.5; rx -= (e.clientY - drag.y) * 0.5; drag = { x: e.clientX, y: e.clientY }; pose(); snd('type'); });
+  stage.addEventListener('pointerup', () => { drag = null; spin = !reduce; });
+  const turn = () => { if (spin) { ry += 0.25; pose(); } requestAnimationFrame(turn); };
+  requestAnimationFrame(turn);
+  document.getElementById('scramble').addEventListener('click', () => {
+    for (let i = state.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [state[i], state[j]] = [state[j], state[i]]; }
+    paint(8); t0 = performance.now(); msg.textContent = 'scrambled · your turn';
+  });
+  document.getElementById('solve').addEventListener('click', () => {
+    state = solved(); paint(14);
+    msg.textContent = t0 ? `solved in ${((performance.now() - t0) / 1000).toFixed(2)}s` : 'already solved';
+    t0 = 0;
+  });
+
+  // contact form -> email via formsubmit.co; the board's TX LED blinks while sending
+  const form = document.getElementById('form'), status = document.getElementById('status'), duino = document.querySelector('.duino');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form));
+    if (d._honey) return;
+    let bad = null;
+    [['name', d.name.trim()], ['email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())], ['message', d.message.trim()]].forEach(([k, ok]) => {
+      const el = form.elements[k]; el.setAttribute('aria-invalid', String(!ok)); if (!ok && !bad) bad = el;
+    });
+    if (bad) { status.className = 'status e'; status.textContent = 'ERR: check the highlighted field.'; bad.focus(); return; }
+    if (!FORM_TO) { status.className = 'status e'; status.textContent = 'ERR: form not wired yet.'; return; }
+    status.className = 'status'; status.textContent = '> transmitting...'; duino.classList.add('tx');
+    const ctl = new AbortController(), kill = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(`https://formsubmit.co/ajax/${FORM_TO}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ name: d.name, email: d.email, message: d.message, _subject: 'New project enquiry — omiadip.com', _template: 'table' }), signal: ctl.signal });
+      if (!r.ok) throw new Error(r.status);
+      status.className = 'status k'; status.textContent = '200 OK — message delivered. I will reply soon.'; form.reset();
+    } catch { status.className = 'status e'; status.textContent = 'ERR: transmission failed. Try again in a minute.'; }
+    clearTimeout(kill); duino.classList.remove('tx');
+  });
 })();
