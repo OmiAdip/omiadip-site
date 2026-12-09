@@ -1,178 +1,146 @@
-// Sound effects, generated in the browser (no files). Browsers only allow sound after the first tap.
-(() => {
-  let ctx = null, muted = false;
-  try { muted = localStorage.getItem('oaMute') === '1'; } catch {}
-  const unlock = () => { if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} } ctx?.resume?.(); };
-  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach((e) => addEventListener(e, unlock, { capture: true, passive: true }));
-  let bus = null;
-  const out = () => { if (!bus) { const comp = ctx.createDynamicsCompressor(), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 160; bus = hp; hp.connect(comp).connect(ctx.destination); } return bus; };
-  const ok = () => { if (muted || !ctx || ctx.state === 'closed') return false; if (ctx.state !== 'running') ctx.resume?.(); return true; };
-  const note = (freq, at, dur, vol, glide = 1, type = 'sine') => {
-    const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq, t); if (glide !== 1) o.frequency.exponentialRampToValueAtTime(freq * glide, t + dur);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(out()); o.start(t); o.stop(t + dur + 0.03);
-  };
-  const burst = (dur, vol, type, freq, q = 0.7, at = 0) => {
-    const t = ctx.currentTime + at, b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
-    const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    n.buffer = b; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = vol;
-    n.connect(f).connect(g).connect(out()); n.start(t);
-  };
-  let last = 0;
-  window.oaSound = {
-    tick: () => { if (!ok()) return; const n = performance.now(); if (n - last < 60) return; last = n; burst(0.006, 0.04, 'highpass', 5000); },
-    click: () => { if (!ok()) return; burst(0.008, 0.12, 'bandpass', 2400, 1.2); note(560, 0, 0.025, 0.035); },
-    tab: () => { if (!ok()) return; burst(0.01, 0.08, 'bandpass', 1500, 1); note(330, 0, 0.04, 0.04); },
-    // crackle: a few tiny noise snaps plus a low buzz, like a spark gap
-    zap: () => { if (!ok()) return; for (let i = 0; i < 6; i++) burst(0.012 + Math.random() * 0.02, 0.1, 'bandpass', 2000 + Math.random() * 4000, 0.9, i * 0.025 + Math.random() * 0.02); note(110, 0, 0.22, 0.05, 0.7, 'sawtooth'); },
-    crackle: () => { if (!ok()) return; const n = performance.now(); if (n - last < 140) return; last = n; burst(0.01, 0.03, 'bandpass', 3000 + Math.random() * 3000, 1); },
-  };
-  document.addEventListener('click', (e) => { if (e.target.closest('a, button') && !e.target.closest('.sound-toggle')) window.oaSound.click(); });
-  const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'sound-toggle';
-  const show = () => { btn.textContent = muted ? '🔇' : '🔊'; btn.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off'); btn.setAttribute('aria-pressed', String(!muted)); };
-  btn.addEventListener('click', () => { muted = !muted; try { localStorage.setItem('oaMute', muted ? '1' : '0'); } catch {} show(); if (!muted) { unlock(); setTimeout(() => window.oaSound.click(), 30); } });
-  show();
-  document.body.appendChild(btn);
-})();
-
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const snd = (k) => window.oaSound?.[k]?.();
+  const BOOK = 'https://zoistek.com/booking.html';
   document.getElementById('year').textContent = new Date().getFullYear();
+  const clock = document.getElementById('clock');
+  const tickClock = () => (clock.textContent = new Date().toTimeString().slice(0, 8));
+  tickClock(); setInterval(tickClock, 1000);
 
-  // smooth scroll
-  if (!reduce && window.Lenis) {
-    const lenis = new Lenis({ lerp: 0.1 });
-    const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
-    requestAnimationFrame(raf);
-    $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const el = document.querySelector(a.getAttribute('href')); if (el) { e.preventDefault(); lenis.scrollTo(el, { offset: -20 }); } }));
+  // typing: text types itself out when it scrolls into view
+  const typeOut = (el, speed = 14) => new Promise((done) => {
+    if (el.dataset.done) return done();
+    el.dataset.done = 1;
+    const txt = el.textContent.trim();
+    if (reduce) return done();
+    el.style.minHeight = el.offsetHeight + 'px';
+    el.textContent = '';
+    let i = 0;
+    const step = () => {
+      i = Math.min(txt.length, i + 2);
+      el.textContent = txt.slice(0, i);
+      if (txt[i - 1] !== ' ') snd('type');
+      i < txt.length ? setTimeout(step, speed) : done();
+    };
+    step();
+  });
+
+  // short boot screen, once per visit
+  const start = () => {
+    typeOut(document.querySelector('.role'), 18);
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); typeOut(e.target); } }), { threshold: 0.6 });
+    $$('[data-type]:not(.role)').forEach((el) => io.observe(el));
+  };
+  let seen = false;
+  try { seen = sessionStorage.getItem('oaBoot') === '1'; sessionStorage.setItem('oaBoot', '1'); } catch {}
+  if (reduce || seen) start();
+  else {
+    const boot = document.createElement('div');
+    boot.id = 'boot'; boot.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(boot);
+    const lines = [
+      'OMI-ADIP BIOS v2.6',
+      'CPU ........ HUMAN BRAIN @ 3.6 GHz   <span class="ok">OK</span>',
+      'MEMORY ..... 640K (should be enough)  <span class="ok">OK</span>',
+      'MODULES .... web · apps · ads · funnels · content  <span class="ok">OK</span>',
+      'MOUNT ...... /ventures  5 FOUND',
+      'STARTING OMI-ADIP OS',
+    ];
+    let i = 0, over = false;
+    const finish = () => { if (over) return; over = true; boot.classList.add('out'); setTimeout(() => boot.remove(), 400); start(); removeEventListener('keydown', finish); };
+    const next = () => {
+      if (over) return;
+      if (i < lines.length) { boot.insertAdjacentHTML('beforeend', `<p>${lines[i++]}</p>`); snd('type'); setTimeout(next, 220); return; }
+      const bar = document.createElement('p'); boot.appendChild(bar); let k = 0;
+      const fill = () => { if (over) return; bar.textContent = '[' + '█'.repeat(k) + '░'.repeat(24 - k) + '] ' + Math.round(k / 24 * 100) + '%'; if (k++ < 24) setTimeout(fill, 22); else setTimeout(finish, 250); };
+      fill();
+    };
+    boot.addEventListener('click', finish); addEventListener('keydown', finish);
+    next();
   }
 
-  // reveals + eyebrow scramble
-  const glyphs = '▚▞▙▟#%&@<>/\\=+*';
-  const scramble = (el) => {
-    const txt = el.textContent; let f = 0;
-    const run = () => { el.textContent = txt.split('').map((c, i) => (c === ' ' || i < f / 2 ? c : glyphs[(Math.random() * glyphs.length) | 0])).join(''); if (f++ < txt.length * 2) requestAnimationFrame(run); else el.textContent = txt; };
-    run();
-  };
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('in'); io.unobserve(e.target);
-    if (!reduce) $$('.scr', e.target).concat(e.target.matches('.scr') ? [e.target] : []).forEach(scramble);
-    if (e.target.matches('.gauge')) { const n = e.target.querySelector('.needle'); n.style.transform = `rotate(${n.dataset.deg}deg)`; count(e.target.querySelector('[data-to]')); }
-  }), { threshold: 0.2 });
-  $$('.rv, .gauge').forEach((el) => io.observe(el));
+  // glitch: the name twitches now and then
+  const name = document.querySelector('.name');
+  if (!reduce) setInterval(() => { name.classList.add('g'); setTimeout(() => name.classList.remove('g'), 220); }, 4200);
+  $$('.glitch').forEach((g) => g.addEventListener('pointerenter', () => snd('type')));
 
-  const count = (el) => {
-    if (!el) return; const to = +el.dataset.to, t0 = performance.now();
-    const step = (t) => { const k = Math.min(1, (t - t0) / 1600); el.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 3)))).padStart(2, '0'); if (k < 1) requestAnimationFrame(step); };
-    reduce ? (el.textContent = String(to).padStart(2, '0')) : requestAnimationFrame(step);
-  };
-
-  // statement: words light up as you scroll
-  const st = document.querySelector('.say');
-  st.innerHTML = st.innerHTML.replace(/(<em>.*?<\/em>|\S+)/g, (w) => w.startsWith('<em>') ? `<span class="w hot-k">${w.slice(4, -5)}</span>` : `<span class="w">${w}</span>`);
-  const words = $$('.w', st);
-  let lit = 0;
-  const light = () => {
-    const r = st.getBoundingClientRect(), k = Math.min(1, Math.max(0, (innerHeight * 0.8 - r.top) / (r.height + innerHeight * 0.3)));
-    const n = Math.round(k * words.length);
-    if (n > lit) window.oaSound.tick();
-    words.forEach((w, i) => { w.classList.toggle('lit', i < n); w.classList.toggle('hot', i < n && w.classList.contains('hot-k')); });
-    lit = n;
-  };
-
-  // nav: highlight current section + HUD readout
-  const secs = $$('main > section[id]'), navA = $$('.links a');
-  const volt = document.getElementById('volt'), secEl = document.getElementById('sec');
-  let lastY = scrollY, speed = 0;
+  // windows: minimise buttons, title bar lights up on the window you are reading
+  $$('.win').forEach((w) => {
+    const b = w.querySelector('.tb button');
+    b.setAttribute('aria-expanded', 'true');
+    b.addEventListener('click', () => { const m = w.classList.toggle('min'); b.textContent = m ? '□' : '_'; b.setAttribute('aria-expanded', String(!m)); b.setAttribute('aria-label', m ? 'Restore window' : 'Minimise window'); snd('key'); });
+  });
+  const wins = $$('.win'), navA = $$('.bar nav a');
   const onScroll = () => {
-    light();
-    let cur = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.5) cur = i; });
-    navA.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + secs[cur].id));
-    if (secEl) secEl.textContent = `${String(cur + 1).padStart(2, '0')}/${String(secs.length).padStart(2, '0')}`;
-    speed = Math.max(speed, Math.abs(scrollY - lastY)); lastY = scrollY;
+    const y = innerHeight * 0.4;
+    wins.forEach((w) => { const r = w.getBoundingClientRect(); w.classList.toggle('live', r.top < y && r.bottom > y); });
+    const live = wins.filter((w) => w.classList.contains('live') && w.id).pop();
+    navA.forEach((a) => a.classList.toggle('on', !!live && a.getAttribute('href') === '#' + live.id));
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  if (volt) setInterval(() => { speed *= 0.6; volt.textContent = (112 + speed * 0.8 + Math.random() * 3).toFixed(1); }, 120);
 
-  // click anywhere (not on controls) = discharge flash
-  const flash = document.querySelector('.flash');
-  addEventListener('pointerdown', (e) => {
-    if (e.target.closest('a, button, input')) return;
-    flash.style.setProperty('--fx', e.clientX + 'px'); flash.style.setProperty('--fy', e.clientY + 'px');
-    flash.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove('on')));
-    window.oaSound.zap();
+  // keys 1–6 jump to sections (not while typing)
+  addEventListener('keydown', (e) => {
+    if (e.target.matches('input') || e.metaKey || e.ctrlKey || e.altKey) return;
+    const a = navA[+e.key - 1];
+    if (a) { document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); snd('key'); }
   });
+  document.addEventListener('click', (e) => { if (e.target.closest('a, .btn')) snd('key'); });
 
-  if (reduce) return;
-
-  // hero: lines rise in, letters push away from the pointer
-  $$('.hero h1 .ln > span').forEach((s, i) => s.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 1100, delay: 200 + i * 140, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
-  $$('.mag').forEach((h) => {
-    h.querySelectorAll('.ln > span').forEach((s) => { s.innerHTML = s.innerHTML.replace(/(<em>|<\/em>)|([^<>\s]+)/g, (m, tag, w) => tag || `<span class="wd">${[...w].map((c) => `<span>${c}</span>`).join('')}</span>`); });
-    const letters = $$('span span', h).filter((s) => !s.children.length);
-    h.addEventListener('pointermove', (e) => letters.forEach((l) => {
-      const r = l.getBoundingClientRect(), dx = r.left + r.width / 2 - e.clientX, dy = r.top + r.height / 2 - e.clientY, d = Math.hypot(dx, dy);
-      l.style.transform = d < 110 ? `translate(${dx / d * (110 - d) * 0.14}px, ${dy / d * (110 - d) * 0.14}px)` : '';
-    }));
-    h.addEventListener('pointerleave', () => letters.forEach((l) => (l.style.transform = '')));
-  });
-
-  // cursor ring
-  const cur = document.querySelector('.cursor');
-  if (matchMedia('(pointer: fine)').matches) {
-    let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y;
-    addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; cur.classList.toggle('big', !!e.target.closest('a, button, .card, .row')); });
-    const loop = () => { cx += (x - cx) * 0.2; cy += (y - cy) * 0.2; cur.style.transform = `translate(${cx}px, ${cy}px)`; requestAnimationFrame(loop); };
-    loop();
-  }
-
-  // magnetic buttons
-  $$('.btn').forEach((b) => {
-    b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.3}px)`; });
-    b.addEventListener('pointerleave', () => (b.style.transform = ''));
-  });
-
-  // service cards: tilt + light follows pointer
-  $$('.card').forEach((c) => {
-    c.addEventListener('pointermove', (e) => {
-      const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      c.style.setProperty('--mx', px * 100 + '%'); c.style.setProperty('--my', py * 100 + '%');
-      c.style.transform = `rotateX(${(0.5 - py) * 6}deg) rotateY(${(px - 0.5) * 8}deg)`;
+  // method: ascii progress bars fill when visible
+  const meters = $$('.meter');
+  const draw = (m, k) => { const n = Math.max(8, Math.floor(m.parentElement.clientWidth / 10.5)), f = Math.round(n * k); m.textContent = '█'.repeat(f) + '░'.repeat(n - f); };
+  meters.forEach((m) => draw(m, 0));
+  const mio = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return; mio.disconnect();
+    meters.forEach((m, i) => {
+      const pc = m.parentElement.querySelector('.pc'), t0 = performance.now() + i * 350;
+      const run = (t) => { const k = reduce ? 1 : Math.min(1, Math.max(0, (t - t0) / 1100)); draw(m, k); pc.textContent = Math.round(k * 100) + '%'; if (k < 1 && k > 0) snd('type'); if (k < 1) requestAnimationFrame(run); };
+      requestAnimationFrame(run);
     });
-    c.addEventListener('pointerenter', () => window.oaSound.tick());
-    c.addEventListener('pointerleave', () => (c.style.transform = ''));
-  });
-  $$('.row').forEach((r) => r.addEventListener('pointerenter', () => window.oaSound.crackle()));
-})();
+  }, { threshold: 0.4 });
+  mio.observe(document.querySelector('.steps'));
+  addEventListener('resize', () => meters.forEach((m) => draw(m, parseInt(m.parentElement.querySelector('.pc').textContent) / 100 || 0)));
 
-// method tabs: auto-advance with progress bar, pause button
-(() => {
-  const tabs = [...document.querySelectorAll('.tab')], panels = [...document.querySelectorAll('.panel')], pause = document.querySelector('.pause');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let i = 0, t0 = performance.now(), paused = reduce, seen = false;
-  const DUR = 6000;
-  const go = (n, user) => {
-    i = (n + tabs.length) % tabs.length; t0 = performance.now();
-    tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; t.querySelector('.bar').style.width = '0'; });
-    panels.forEach((p, k) => (p.hidden = k !== i));
-    if (user) window.oaSound.tab();
+  // terminal
+  const term = document.getElementById('term'), out = term.querySelector('.out'), input = document.getElementById('cmd');
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const print = (html, cls = '') => { out.insertAdjacentHTML('beforeend', `<p class="${cls}">${html}</p>`); term.scrollTop = term.scrollHeight; };
+  const go = (id) => setTimeout(() => document.getElementById(id).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }), 400);
+  const files = { 'readme.txt': 'about', 'services/': 'services', 'ventures.db': 'work', 'method.bat': 'method', 'contact.sh': 'contact' };
+  const C = {
+    help: () => print('commands:\n  whoami      who runs this machine\n  about       the short version\n  services    what I build\n  ventures    things I started\n  method      how a project runs\n  contact     start a project\n  ls / cat    look around\n  date        system time\n  clear       clean the screen\n  sudo hire omi'),
+    whoami: () => print('Omi Adip — government-registered developer.\nCrafting the web, creating your vision.', 'c'),
+    about: () => print('One developer, five disciplines, zero templates.\nCode, design, ads, automation and content, all wired to one goal: more customers for you.'),
+    services: () => { print('websites/  apps/  ads/  funnels/  content/', 'c'); print('→ scrolling to SERVICES/'); go('services'); },
+    ventures: () => { print('001 Digital Conquering   002 Formula-Ads   003 OkayPlay\n004 Nature Road Shop     005 Skill Crafters', 'c'); go('work'); },
+    method: () => { print('discover → build → launch → grow'); go('method'); },
+    contact: () => print(`Book a call: <a href="${BOOK}" target="_blank" rel="noopener">${BOOK.replace('https://', '')}</a>`),
+    ls: () => print(Object.keys(files).join('   '), 'c'),
+    cat: (a) => { const f = files[a?.toLowerCase()]; if (!f) return print(`cat: ${esc(a || '')}: No such file`, 'e'); print('→ opening ' + esc(a)); go(f); },
+    date: () => print(new Date().toString()),
+    clear: () => (out.innerHTML = ''),
+    sudo: (a, all) => {
+      if (all.join(' ') !== 'hire omi') return print('guest is not in the sudoers file. This incident will be reported.', 'e');
+      print('[sudo] password for guest: ********');
+      setTimeout(() => print(`ACCESS GRANTED. <a href="${BOOK}" target="_blank" rel="noopener">→ book your call here</a>`, 'c'), 600);
+    },
+    exit: () => print('There is no escape. Try <b>contact</b> instead.'),
   };
-  tabs.forEach((t, k) => {
-    t.addEventListener('click', () => go(k, true));
-    t.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(i + d, true); tabs[i].focus(); } });
+  C.work = C.ventures; C.hire = C.contact; C.cls = C.clear;
+  const hist = []; let h = 0;
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp' && hist.length) { h = Math.max(0, h - 1); input.value = hist[h]; e.preventDefault(); return; }
+    if (e.key === 'ArrowDown') { h = Math.min(hist.length, h + 1); input.value = hist[h] || ''; e.preventDefault(); return; }
+    if (e.key !== 'Enter') { if (e.key.length === 1 || e.key === 'Backspace') snd('key'); return; }
+    const raw = input.value.trim(); input.value = '';
+    print(`<span class="prompt"><b>guest@omiadip</b>:~$</span> ${esc(raw)}`);
+    if (!raw) return;
+    hist.push(raw); h = hist.length;
+    const [cmd, ...args] = raw.split(/\s+/), fn = C[cmd.toLowerCase()];
+    fn ? fn(args[0], args) : print(`command not found: ${esc(cmd)}. Type <b>help</b>.`, 'e');
+    snd('key');
   });
-  pause.addEventListener('click', () => { paused = !paused; pause.textContent = paused ? '▶ Play' : '❚❚ Pause'; pause.setAttribute('aria-pressed', String(paused)); t0 = performance.now() - (parseFloat(tabs[i].querySelector('.bar').style.width) || 0) / 100 * DUR; });
-  new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(document.querySelector('.method'));
-  const loop = (t) => {
-    if (paused || !seen) t0 = t - (parseFloat(tabs[i].querySelector('.bar').style.width) || 0) / 100 * DUR;
-    else { const k = (t - t0) / DUR; tabs[i].querySelector('.bar').style.width = Math.min(100, k * 100) + '%'; if (k >= 1) go(i + 1); }
-    requestAnimationFrame(loop);
-  };
-  go(0); if (reduce) pause.textContent = '▶ Play';
-  requestAnimationFrame(loop);
+  term.addEventListener('click', (e) => { if (!e.target.closest('a')) input.focus({ preventScroll: true }); });
 })();
