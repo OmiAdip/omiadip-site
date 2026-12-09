@@ -207,18 +207,31 @@
   const boardEl = document.getElementById('chess'), pgnEl = document.getElementById('pgn');
   if (boardEl) {
     const START = 'rnbqkbnrpppppppp' + '.'.repeat(32) + 'PPPPPPPPRNBQKBNR';
-    const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
     const SAN = ['e4', 'e5', 'Nf3', 'd6', 'd4', 'Bg4', 'dxe5', 'Bxf3', 'Qxf3', 'dxe5', 'Bc4', 'Nf6', 'Qb3', 'Qe7', 'Nc3', 'c6', 'Bg5', 'b5', 'Nxb5', 'cxb5', 'Bxb5+', 'Nbd7', 'O-O-O', 'Rd8', 'Rxd7', 'Rxd7', 'Rd1', 'Qe6', 'Bxd7+', 'Nxd7', 'Qb8+', 'Nxb8', 'Rd8#'];
     const UCI = 'e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8'.split(' ');
     const idx = (sq) => (8 - +sq[1]) * 8 + (sq.charCodeAt(0) - 97);
     const cells = [];
-    for (let i = 0; i < 64; i++) { const c = document.createElement('i'); if (((i >> 3) + i) % 2 === 0) c.className = 'l'; boardEl.appendChild(c); cells.push(c); }
+    // squares carry their own coordinates (file letters on rank 1, rank numbers on file a), plus an arrow layer for the last move
+    for (let i = 0; i < 64; i++) {
+      const c = document.createElement('i');
+      if (i % 8 === 0) c.dataset.r = 8 - (i >> 3);
+      if (i >> 3 === 7) c.dataset.f = 'abcdefgh'[i % 8];
+      boardEl.appendChild(c); cells.push(c);
+    }
+    boardEl.insertAdjacentHTML('beforeend', '<svg class="arrow" viewBox="0 0 8 8"><defs><marker id="ah" viewBox="0 0 4 4" refX="2.2" refY="2" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L4 2L0 4z"/></marker></defs><line marker-end="url(#ah)"/></svg>');
+    const arrow = boardEl.querySelector('.arrow line');
     let pos, ply, last = [];
-    const draw = () => cells.forEach((c, i) => {
+    const draw = () => (cells.forEach((c, i) => {
       const p = pos[i];
-      c.textContent = p === '.' ? '' : GLYPH[p.toLowerCase()] + '︎';
-      c.className = (((i >> 3) + i) % 2 === 0 ? 'l ' : '') + (p === '.' ? '' : p === p.toUpperCase() ? 'w' : 'b') + (i === last[0] ? ' from' : i === last[1] ? ' to' : '');
-    });
+      c.textContent = p === '.' ? '' : p;
+      c.className = (((i >> 3) + i) % 2 === 0 ? 'l ' : 'd ') + (p === '.' ? '' : p === p.toUpperCase() ? 'w' : 'b') + (i === last[0] ? ' from' : i === last[1] ? ' to' : '');
+    }), drawArrow());
+    const drawArrow = () => {
+      if (!last.length) { arrow.style.opacity = 0; return; }
+      const [a, b] = last, ax = (a % 8) + 0.5, ay = (a >> 3) + 0.5, bx = (b % 8) + 0.5, by = (b >> 3) + 0.5, len = Math.hypot(bx - ax, by - ay), k = (len - 0.3) / len;
+      arrow.setAttribute('x1', ax); arrow.setAttribute('y1', ay); arrow.setAttribute('x2', ax + (bx - ax) * k); arrow.setAttribute('y2', ay + (by - ay) * k);
+      arrow.style.opacity = 1;
+    };
     const notation = () => {
       const from = Math.max(0, ply - 8 - (ply % 2));
       let t = '';
