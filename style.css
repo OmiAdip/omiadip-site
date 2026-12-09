@@ -155,10 +155,27 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
 .ls tbody tr:hover td.via::after{background:var(--hi);border-color:var(--bg);box-shadow:0 0 12px var(--hi)}
 .circuit .body{background:linear-gradient(90deg,transparent calc(100% - 140px),rgba(143,224,155,.04) 0)}
 
-/* ventures: pieces on a chessboard */
-.board .body{background:repeating-conic-gradient(rgba(143,224,155,.045) 0 25%,transparent 0 50%) 0 0/88px 88px}
-.pz{display:inline-block;width:1.2em;margin-right:10px;font:32px/1 'Segoe UI Symbol','DejaVu Sans',serif;color:var(--hi);text-shadow:var(--glow);vertical-align:-3px}
-.ls tbody tr:hover .pz{color:var(--bg);text-shadow:none}
+/* skills: each one a DIP chip */
+.chips{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:26px 16px}
+.chips .grp{grid-column:1/-1;font:13px var(--mono);letter-spacing:.12em;color:var(--cu);margin:4px 0 -10px}
+.chip{position:relative;padding:14px 14px 12px 22px;background:#0a120c;border:1px solid var(--dim);border-radius:3px;transition:border-color .15s,box-shadow .15s}
+.chip::before,.chip::after{content:"";position:absolute;left:12px;right:12px;height:6px;background:repeating-linear-gradient(90deg,var(--sol) 0 5px,transparent 5px 13px);opacity:.55}
+.chip::before{top:-7px}.chip::after{bottom:-7px}
+.chip b{display:block;font:24px/1 var(--vt);font-weight:400;color:var(--hi)}
+.chip span{display:block;margin-top:6px;font:12px var(--mono);color:var(--dim)}
+.chip:hover{border-color:var(--ok);box-shadow:0 0 14px rgba(143,224,155,.25)}.chip:hover::before,.chip:hover::after{opacity:1}
+.chip b::before{content:"";position:absolute;left:7px;top:calc(50% - 5px);width:5px;height:10px;border:1px solid var(--dim);border-left:0;border-radius:0 6px 6px 0}
+
+/* chess: a famous game replaying itself */
+.chess{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;max-width:400px;margin:0 auto;border:1px solid var(--dim)}
+.chess i{display:grid;place-items:center;font:normal clamp(22px,3.2vw,38px)/1 'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols 2',serif;background:#0c1a10;text-shadow:none;transition:background .3s}
+.chess i.l{background:#1f3d29}
+.chess i.w{color:#ece8dc;text-shadow:0 0 4px rgba(236,232,220,.35)}
+.chess i.b{color:#050806;-webkit-text-stroke:1px #6fc47c}
+.chess i.from{background:#3a6b47}.chess i.to{background:#5d9a6a}
+.pgn{margin-top:16px;font:15px/1.7 var(--mono);min-height:5.2em}
+.pgn b{background:var(--cu);color:var(--bg);text-shadow:none;font-weight:400;padding:0 3px}
+.chesscap{margin-top:8px;font-size:13px}
 
 /* method: drawn on blueprint paper */
 .blueprint .body{background:linear-gradient(rgba(143,224,155,.07) 1px,transparent 1px) 0 0/100px 100px,linear-gradient(90deg,rgba(143,224,155,.07) 1px,transparent 1px) 0 0/100px 100px,linear-gradient(rgba(143,224,155,.03) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(143,224,155,.03) 1px,transparent 1px) 0 0/20px 20px}

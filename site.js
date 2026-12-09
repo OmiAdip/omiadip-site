@@ -44,7 +44,7 @@
       'CPU ........ HUMAN BRAIN @ 3.6 GHz   <span class="ok">OK</span>',
       'MEMORY ..... 640K (should be enough)  <span class="ok">OK</span>',
       'MODULES .... web · apps · ads · funnels · content  <span class="ok">OK</span>',
-      'MOUNT ...... /ventures  5 FOUND',
+      'MOUNT ...... /skills  12 FOUND',
       'STARTING OMI-ADIP OS',
     ];
     let i = 0, over = false;
@@ -108,13 +108,13 @@
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const print = (html, cls = '') => { out.insertAdjacentHTML('beforeend', `<p class="${cls}">${html}</p>`); term.scrollTop = term.scrollHeight; };
   const go = (id) => setTimeout(() => document.getElementById(id).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }), 400);
-  const files = { 'readme.txt': 'about', 'services/': 'services', 'ventures.db': 'work', 'method.bat': 'method', 'contact.sh': 'contact' };
+  const files = { 'readme.txt': 'about', 'services/': 'services', 'skills.sys': 'skills', 'method.bat': 'method', 'contact.sh': 'contact' };
   const C = {
-    help: () => print('commands:\n  chess       a mate-in-one puzzle\n  whoami      who runs this machine\n  about       the short version\n  services    what I build\n  ventures    things I started\n  method      how a project runs\n  contact     start a project\n  ls / cat    look around\n  date        system time\n  clear       clean the screen\n  sudo hire omi'),
+    help: () => print('commands:\n  chess       a mate-in-one puzzle\n  whoami      who runs this machine\n  about       the short version\n  services    what I build\n  skills      what I know\n  method      how a project runs\n  contact     start a project\n  ls / cat    look around\n  date        system time\n  clear       clean the screen\n  sudo hire omi'),
     whoami: () => print('Omi Adip — government-registered developer.\nCrafting the web, creating your vision.', 'c'),
     about: () => print('One developer, five disciplines, zero templates.\nCode, design, ads, automation and content, all wired to one goal: more customers for you.'),
     services: () => { print('websites/  apps/  ads/  funnels/  content/', 'c'); print('→ scrolling to SERVICES/'); go('services'); },
-    ventures: () => { print('001 Digital Conquering   002 Formula-Ads   003 OkayPlay\n004 Nature Road Shop     005 Skill Crafters', 'c'); go('work'); },
+    skills: () => { print('build: html/css/js · react/next.js · react native · wordpress · three.js · supabase\ngrow:  google & meta ads · funnels/ghl · seo · copy & video\nwire:  ai automation · electronics/arduino', 'c'); go('skills'); },
     method: () => { print('discover → build → launch → grow'); go('method'); },
     contact: () => { print('→ opening CONTACT.SH'); go('contact'); setTimeout(() => document.querySelector('#form input').focus({ preventScroll: true }), 900); },
     chess: () => { puzzle = true; print(BOARD, 'c'); print('White to move. Mate in 1. Type your move (e.g. Qd1) or "resign".'); },
@@ -129,7 +129,7 @@
     },
     exit: () => print('There is no escape. Try <b>contact</b> instead.'),
   };
-  C.work = C.ventures; C.hire = C.contact; C.cls = C.clear;
+  C.work = C.skills; C.hire = C.contact; C.cls = C.clear;
   let puzzle = false;
   const BOARD = `    a b c d e f g h
   +-----------------+
@@ -176,7 +176,7 @@
   }
 
   // rubik's cube: drag to turn; scrambles and solves itself every few seconds while in view
-  const COLORS = ['#e4f7e6', '#a8e6b0', '#6fc47c', '#3f8f4d', '#25613a', '#0f3a1f'];
+  const COLORS = ['#ece8dc', '#c8514a', '#dcc25a', '#d8874a', '#4a77a8', '#5c9a5f'];
   const cube = document.getElementById('cube'), stage = document.getElementById('stage'), msg = document.getElementById('cubeMsg');
   for (let f = 0; f < 6; f++) cube.insertAdjacentHTML('beforeend', `<div class="face f${f}">${'<i></i>'.repeat(9)}</div>`);
   const stickers = $$('.face i', cube);
@@ -202,6 +202,43 @@
     if (!seenCube || drag || performance.now() - idle < 12000) return;
     scramble(); setTimeout(() => { if (performance.now() - idle >= 12000) solve(); }, 2500);
   }, 7000);
+
+  // chess: Morphy's Opera Game (1858) replays itself while the board is on screen
+  const boardEl = document.getElementById('chess'), pgnEl = document.getElementById('pgn');
+  if (boardEl) {
+    const START = 'rnbqkbnrpppppppp' + '.'.repeat(32) + 'PPPPPPPPRNBQKBNR';
+    const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+    const SAN = ['e4', 'e5', 'Nf3', 'd6', 'd4', 'Bg4', 'dxe5', 'Bxf3', 'Qxf3', 'dxe5', 'Bc4', 'Nf6', 'Qb3', 'Qe7', 'Nc3', 'c6', 'Bg5', 'b5', 'Nxb5', 'cxb5', 'Bxb5+', 'Nbd7', 'O-O-O', 'Rd8', 'Rxd7', 'Rxd7', 'Rd1', 'Qe6', 'Bxd7+', 'Nxd7', 'Qb8+', 'Nxb8', 'Rd8#'];
+    const UCI = 'e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8'.split(' ');
+    const idx = (sq) => (8 - +sq[1]) * 8 + (sq.charCodeAt(0) - 97);
+    const cells = [];
+    for (let i = 0; i < 64; i++) { const c = document.createElement('i'); if (((i >> 3) + i) % 2 === 0) c.className = 'l'; boardEl.appendChild(c); cells.push(c); }
+    let pos, ply, last = [];
+    const draw = () => cells.forEach((c, i) => {
+      const p = pos[i];
+      c.textContent = p === '.' ? '' : GLYPH[p.toLowerCase()] + '︎';
+      c.className = (((i >> 3) + i) % 2 === 0 ? 'l ' : '') + (p === '.' ? '' : p === p.toUpperCase() ? 'w' : 'b') + (i === last[0] ? ' from' : i === last[1] ? ' to' : '');
+    });
+    const notation = () => {
+      const from = Math.max(0, ply - 8 - (ply % 2));
+      let t = '';
+      for (let k = from; k < SAN.length && k < from + 12; k++) t += (k % 2 ? '' : `${k / 2 + 1}. `) + (k === ply - 1 ? `<b>${SAN[k]}</b>` : SAN[k]) + ' ';
+      pgnEl.innerHTML = t;
+    };
+    const reset = () => { pos = START.split(''); ply = 0; last = []; draw(); notation(); };
+    const step = () => {
+      if (ply >= UCI.length) { reset(); return; }
+      const m = UCI[ply], a = idx(m.slice(0, 2)), b = idx(m.slice(2));
+      pos[b] = pos[a]; pos[a] = '.';
+      if (SAN[ply] === 'O-O-O') { pos[idx('d1')] = pos[idx('a1')]; pos[idx('a1')] = '.'; }
+      last = [a, b]; ply++; draw(); notation(); snd('key');
+    };
+    reset();
+    let onBoard = false;
+    new IntersectionObserver(([e]) => (onBoard = e.isIntersecting)).observe(boardEl);
+    if (!reduce) { let wait = 0; setInterval(() => { if (!onBoard) return; if (ply >= UCI.length && wait++ < 3) return; wait = 0; step(); }, 1200); }
+    else { while (ply < UCI.length) step(); }
+  }
 
   // contact form -> email via formsubmit.co; the board's TX LED blinks while sending
   const form = document.getElementById('form'), status = document.getElementById('status'), duino = document.querySelector('.duino');
