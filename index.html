@@ -15,10 +15,10 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=VT323&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Omi Adip","url":"https://omiadip.com/","image":"https://omiadip.com/img/omi.png","jobTitle":"Developer","description":"Government-registered developer building websites, apps, ad campaigns and funnels.","knowsAbout":["Web development","Electronics","Arduino","Mechanical engineering","Chess","Rubik's cube"]}</script>
 <script src="snd.js?v=3" defer></script>
-<script src="site.js?v=4" defer></script>
+<script src="site.js?v=5" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -53,6 +53,14 @@
         <span class="dv" aria-hidden="true"><span>291 PX</span></span>
         <figcaption class="callout">DETAIL A — DEVELOPER, 1 OFF</figcaption>
       </figure>
+      <figure class="cubebox">
+        <div class="stage" id="stage" title="Drag to turn"><div class="cube" id="cube"></div></div>
+        <figcaption class="callout">DETAIL C — 3×3×3</figcaption>
+        <div class="cubebar">
+          <span class="muted" id="cubeMsg">solved</span>
+          <span><button type="button" class="btn" id="scramble">Scramble</button> <button type="button" class="btn" id="solve">Solve</button></span>
+        </div>
+      </figure>
     </div>
   </section>
 
@@ -79,52 +87,52 @@
     </div>
   </section>
 
-  <section id="services" class="win">
+  <section id="services" class="win circuit">
     <div class="tb"><span class="leds" aria-hidden="true"><i></i><i></i></span><span class="ttl">SERVICES/</span><span class="sec">SECTION A–A</span><span class="ctl"><button type="button" aria-label="Minimise window">_</button></span></div>
     <div class="body">
       <p class="prompt">~/services$ <b>ls -l</b></p>
       <h2 class="vt glitch" data-text="WHAT I BUILD">WHAT I BUILD</h2>
       <table class="ls">
-        <thead><tr><th class="s">perms</th><th>name</th><th>stack</th><th>description</th></tr></thead>
+        <thead><tr><th class="s" aria-hidden="true"></th><th>name</th><th>stack</th><th>description</th></tr></thead>
         <tbody>
-          <tr><td class="p s">drwxr-xr-x</td><td class="n">websites/</td><td class="p">html · next.js</td><td class="d">Custom-coded sites and web apps. Fast, built to convert, no page builders.</td></tr>
-          <tr><td class="p s">drwxr-xr-x</td><td class="n">apps/</td><td class="p">react native</td><td class="d">Android and iOS apps, from the first sketch to the store listing.</td></tr>
-          <tr><td class="p s">drwxr-xr-x</td><td class="n">ads/</td><td class="p">google · meta</td><td class="d">Ad campaigns that turn spend into sales, tracked to the last click.</td></tr>
-          <tr><td class="p s">drwxr-xr-x</td><td class="n">funnels/</td><td class="p">crm · email</td><td class="d">Landing pages, pipelines and follow-ups that keep working after you log off.</td></tr>
-          <tr><td class="p s">drwxr-xr-x</td><td class="n">content/</td><td class="p">copy · video</td><td class="d">Copy, social posts and video that make people stop scrolling.</td></tr>
+          <tr><td class="via s" aria-hidden="true"></td><td class="n">websites/</td><td class="p">html · next.js</td><td class="d">Custom-coded sites and web apps. Fast, built to convert, no page builders.</td></tr>
+          <tr><td class="via s" aria-hidden="true"></td><td class="n">apps/</td><td class="p">react native</td><td class="d">Android and iOS apps, from the first sketch to the store listing.</td></tr>
+          <tr><td class="via s" aria-hidden="true"></td><td class="n">ads/</td><td class="p">google · meta</td><td class="d">Ad campaigns that turn spend into sales, tracked to the last click.</td></tr>
+          <tr><td class="via s" aria-hidden="true"></td><td class="n">funnels/</td><td class="p">crm · email</td><td class="d">Landing pages, pipelines and follow-ups that keep working after you log off.</td></tr>
+          <tr><td class="via s" aria-hidden="true"></td><td class="n">content/</td><td class="p">copy · video</td><td class="d">Copy, social posts and video that make people stop scrolling.</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
-  <section id="work" class="win">
-    <div class="tb"><span class="leds" aria-hidden="true"><i></i><i></i></span><span class="ttl">VENTURES.DB</span><span class="ctl"><button type="button" aria-label="Minimise window">_</button></span></div>
+  <section id="work" class="win board">
+    <div class="tb"><span class="leds" aria-hidden="true"><i></i><i></i></span><span class="ttl">VENTURES.PGN</span><span class="ctl"><button type="button" aria-label="Minimise window">_</button></span></div>
     <div class="body">
       <p class="prompt">sql&gt; <b>SELECT * FROM ventures;</b></p>
       <h2 class="vt glitch" data-text="THINGS I STARTED">THINGS I STARTED</h2>
       <table class="ls">
-        <thead><tr><th class="s">id</th><th>name</th><th>type</th><th>description</th></tr></thead>
+        <thead><tr><th class="s">square</th><th>piece</th><th>type</th><th>description</th></tr></thead>
         <tbody>
-          <tr><td class="p s">001</td><td class="n">Digital Conquering</td><td class="p">agency</td><td class="d">Marketing solutions, copywriting and video production.</td></tr>
-          <tr><td class="p s">002</td><td class="n">Formula-Ads</td><td class="p">ads</td><td class="d">Google Ads, Facebook ads and other paid media.</td></tr>
-          <tr><td class="p s">003</td><td class="n">OkayPlay</td><td class="p">marketplace</td><td class="d">Premium voice recordings from talented voice artists.</td></tr>
-          <tr><td class="p s">004</td><td class="n">Nature Road Shop</td><td class="p">e-commerce</td><td class="d">Handcrafted goods made from recycled materials.</td></tr>
-          <tr><td class="p s">005</td><td class="n">Skill Crafters</td><td class="p">education</td><td class="d">Premium courses to sharpen skills and knowledge.</td></tr>
+          <tr><td class="p s">e1</td><td class="n"><span class="pz" aria-hidden="true">♔</span>Digital Conquering</td><td class="p">agency</td><td class="d">Marketing solutions, copywriting and video production.</td></tr>
+          <tr><td class="p s">d1</td><td class="n"><span class="pz" aria-hidden="true">♕</span>Formula-Ads</td><td class="p">ads</td><td class="d">Google Ads, Facebook ads and other paid media.</td></tr>
+          <tr><td class="p s">a1</td><td class="n"><span class="pz" aria-hidden="true">♖</span>OkayPlay</td><td class="p">marketplace</td><td class="d">Premium voice recordings from talented voice artists.</td></tr>
+          <tr><td class="p s">c1</td><td class="n"><span class="pz" aria-hidden="true">♗</span>Nature Road Shop</td><td class="p">e-commerce</td><td class="d">Handcrafted goods made from recycled materials.</td></tr>
+          <tr><td class="p s">g1</td><td class="n"><span class="pz" aria-hidden="true">♘</span>Skill Crafters</td><td class="p">education</td><td class="d">Premium courses to sharpen skills and knowledge.</td></tr>
         </tbody>
       </table>
-      <p class="muted" style="margin-top:18px">5 rows returned (0.003 sec)</p>
+      <p class="muted" style="margin-top:18px">5 pieces on the board · white to move</p>
     </div>
   </section>
 
-  <section id="method" class="win w5">
-    <div class="tb"><span class="leds" aria-hidden="true"><i></i><i></i></span><span class="ttl">METHOD.PGN</span><span class="ctl"><button type="button" aria-label="Minimise window">_</button></span></div>
+  <section id="method" class="win w5 blueprint">
+    <div class="tb"><span class="leds" aria-hidden="true"><i></i><i></i></span><span class="ttl">METHOD.DWG</span><span class="ctl"><button type="button" aria-label="Minimise window">_</button></span></div>
     <div class="body">
-      <h2 class="vt glitch" data-text="THE OPENING">THE OPENING</h2>
+      <h2 class="vt glitch" data-text="HOW IT RUNS">HOW IT RUNS</h2>
       <ol class="steps">
-        <li><div class="h"><span>1. e4 — DISCOVER</span><span class="pc">0%</span></div><div class="meter" aria-hidden="true"></div><p>Control the centre: your customers, your offer, and where the money leaks today.</p></li>
-        <li><div class="h"><span>2. Nf3 — BUILD</span><span class="pc">0%</span></div><div class="meter" aria-hidden="true"></div><p>Develop the pieces: design and code on a live preview link you can check any time.</p></li>
-        <li><div class="h"><span>3. Bc4 — LAUNCH</span><span class="pc">0%</span></div><div class="meter" aria-hidden="true"></div><p>Attack: speed-tested, tracked, switched on with ads and automations.</p></li>
-        <li><div class="h"><span>4. O-O — GROW</span><span class="pc">0%</span></div><div class="meter" aria-hidden="true"></div><p>Castle and press: read the numbers, turn up what works, every month.</p></li>
+        <li><div class="h"><span>01 DISCOVER</span><span class="pc">0%</span></div><div class="meter" aria-hidden="true"></div><p>Your customers, your offer, and where the money leaks today.</p><p class="out">OUT → PLAN + FIXED PRICE</p></li>
+        <li><div class="h"><span>02 BUILD</span><span class="pc">0%</span></div><div class="meter" aria-hidden="true"></div><p>Design and code on a live preview link you can check any time.</p><p class="out">OUT → WORKING PREVIEW</p></li>
+        <li><div class="h"><span>03 LAUNCH</span><span class="pc">0%</span></div><div class="meter" aria-hidden="true"></div><p>Speed-tested, tracked, switched on with ads and automations.</p><p class="out">OUT → LIVE SYSTEM</p></li>
+        <li><div class="h"><span>04 GROW</span><span class="pc">0%</span></div><div class="meter" aria-hidden="true"></div><p>Read the numbers, turn up what works, every month.</p><p class="out">OUT → MONTHLY REPORT</p></li>
       </ol>
     </div>
   </section>

@@ -116,7 +116,10 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
 .sound-toggle{position:fixed;right:16px;bottom:16px;z-index:60;width:40px;height:40px;border:1px solid var(--cu);background:var(--bg);color:var(--cu2);cursor:pointer;font-size:15px}
 
 /* hero + technical-drawing dimensions */
-.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(24px,4vw,60px);align-items:center}
+.hero{display:grid;grid-template-columns:1.15fr .7fr .55fr;gap:clamp(24px,3vw,48px);align-items:center}
+.cubebox{position:relative;margin:0}
+.cubebox .callout{position:static;display:block;margin:4px 0 10px}
+@media (max-width:1250px) and (min-width:901px){.hero{grid-template-columns:1.2fr .8fr}.cubebox{grid-column:2}}
 .photo{position:relative;margin:44px 44px 30px 0}
 .photo img{display:block;width:100%;height:auto;image-rendering:pixelated;border-bottom:1px solid var(--cu)}
 .dh,.dv{position:absolute;color:var(--cu);font:13px/14px var(--mono);letter-spacing:.06em;text-shadow:none}
@@ -129,6 +132,41 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
 .dv span{top:50%;left:7px;transform:translate(-50%,-50%) rotate(90deg)}
 .callout{position:absolute;left:-8px;bottom:-24px;font:13px var(--mono);color:var(--cu2);text-shadow:none;white-space:nowrap}
 .callout::before{content:"";display:inline-block;width:10px;height:10px;border:1px solid var(--cu);border-radius:50%;margin-right:8px;vertical-align:-1px}
+
+/* rubik's cube */
+.stage{height:230px;display:grid;place-items:center;perspective:700px;cursor:grab;touch-action:none}
+.stage:active{cursor:grabbing}
+.cube{width:132px;height:132px;position:relative;transform-style:preserve-3d}
+.face{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;padding:5px;background:#020302;border:1px solid var(--dim);border-radius:6px;backface-visibility:hidden}
+.face i{border-radius:3px;transition:background .25s;box-shadow:inset 0 -2px rgba(0,0,0,.3)}
+.f0{transform:translateZ(66px)}.f1{transform:rotateY(90deg) translateZ(66px)}.f2{transform:rotateY(180deg) translateZ(66px)}
+.f3{transform:rotateY(-90deg) translateZ(66px)}.f4{transform:rotateX(90deg) translateZ(66px)}.f5{transform:rotateX(-90deg) translateZ(66px)}
+.cubebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.cubebar .btn{font-size:19px;padding:7px 12px}
+
+/* services: a circuit trace, a via per row, a signal running down it */
+.ls td.via{position:relative;width:46px;padding:0;background:linear-gradient(var(--faint),var(--faint)) 22px 50%/calc(100% - 22px) 2px no-repeat}
+.ls td.via::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:linear-gradient(transparent,var(--ok),transparent) 0 -60px/2px 60px no-repeat,var(--faint);animation:signal 2.4s linear infinite}
+.ls tbody tr:first-child td.via::before{top:50%}.ls tbody tr:last-child td.via::before{bottom:50%}
+.ls tbody tr:nth-child(2) td.via::before{animation-delay:.48s}.ls tbody tr:nth-child(3) td.via::before{animation-delay:.96s}.ls tbody tr:nth-child(4) td.via::before{animation-delay:1.44s}.ls tbody tr:nth-child(5) td.via::before{animation-delay:1.92s}
+@keyframes signal{to{background-position:0 120%,0 0}}
+.ls td.via::after{content:"";position:absolute;left:15px;top:calc(50% - 7px);width:10px;height:10px;border-radius:50%;border:2px solid var(--cu);background:var(--bg);transition:background .15s,box-shadow .15s}
+.ls tbody tr:hover td.via{background-image:linear-gradient(var(--bg),var(--bg))}
+.ls tbody tr:hover td.via::after{background:var(--hi);border-color:var(--bg);box-shadow:0 0 12px var(--hi)}
+.circuit .body{background:linear-gradient(90deg,transparent calc(100% - 140px),rgba(143,224,155,.04) 0)}
+
+/* ventures: pieces on a chessboard */
+.board .body{background:repeating-conic-gradient(rgba(143,224,155,.045) 0 25%,transparent 0 50%) 0 0/88px 88px}
+.pz{display:inline-block;width:1.2em;margin-right:10px;font:32px/1 'Segoe UI Symbol','DejaVu Sans',serif;color:var(--hi);text-shadow:var(--glow);vertical-align:-3px}
+.ls tbody tr:hover .pz{color:var(--bg);text-shadow:none}
+
+/* method: drawn on blueprint paper */
+.blueprint .body{background:linear-gradient(rgba(143,224,155,.07) 1px,transparent 1px) 0 0/100px 100px,linear-gradient(90deg,rgba(143,224,155,.07) 1px,transparent 1px) 0 0/100px 100px,linear-gradient(rgba(143,224,155,.03) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(143,224,155,.03) 1px,transparent 1px) 0 0/20px 20px}
+.steps li{position:relative;padding-left:28px}
+.steps li::before{content:"";position:absolute;left:6px;top:6px;bottom:-22px;border-left:1px solid var(--cu)}
+.steps li:last-child::before{bottom:6px}
+.steps li::after{content:"";position:absolute;left:1px;top:6px;width:11px;border-top:1px solid var(--cu)}
+.steps .out{margin-top:6px;font:13px var(--mono);color:var(--cu);letter-spacing:.06em}
 
 /* tiny cube in the menu bar */
 .logo{display:inline-flex;align-items:center;gap:10px;perspective:200px}
@@ -172,6 +210,9 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
   .ls td{border:0;padding:2px 4px}
   .ls .d{grid-column:1/-1}.ls .s{display:none}
   .term{height:320px;font-size:14px}
+  .circuit .ls tr{grid-template-columns:40px 1fr auto;padding:0;border:0}
+  .circuit .ls td.via{display:block;grid-row:1/3;width:40px;min-height:100%}
+  .circuit .ls td:not(.via){padding-top:10px}.circuit .ls .d{grid-column:2/-1;padding-bottom:12px}
   .contact{grid-template-columns:1fr}
   .titleblock{grid-template-columns:repeat(3,auto)}.titleblock div:nth-child(3){border-right:0}.titleblock div:nth-child(-n+3){border-bottom:1px solid var(--cu)}
 }
